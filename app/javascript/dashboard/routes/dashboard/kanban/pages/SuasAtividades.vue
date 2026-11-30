@@ -241,14 +241,26 @@ onMounted(carregarAtividades);
             <span v-if="nomeAtual"> · {{ nomeAtual }}</span>
           </p>
         </div>
-        <button
-          type="button"
-          class="p-2 rounded-lg hover:bg-n-surface-2 text-n-slate-10 hover:text-n-slate-12 transition-colors"
-          title="Atualizar"
-          @click="carregarAtividades"
-        >
-          <span class="i-lucide-refresh-cw w-4 h-4" />
-        </button>
+        <div class="flex items-center gap-2">
+          <button
+            v-if="ehCoordenador"
+            type="button"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-n-weak text-label-small text-n-slate-11 hover:bg-n-surface-2 hover:text-n-slate-12 transition-colors"
+            title="Auditoria por profissional"
+            @click="router.push({ name: 'kanban_clinico_auditoria', params: route.params })"
+          >
+            <span class="i-lucide-clipboard-list w-4 h-4" />
+            Auditoria
+          </button>
+          <button
+            type="button"
+            class="p-2 rounded-lg hover:bg-n-surface-2 text-n-slate-10 hover:text-n-slate-12 transition-colors"
+            title="Atualizar"
+            @click="carregarAtividades"
+          >
+            <span class="i-lucide-refresh-cw w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       <!-- Filtros -->
@@ -451,3 +463,4 @@ onMounted(carregarAtividades);
     </div>
   </section>
 </template>
+

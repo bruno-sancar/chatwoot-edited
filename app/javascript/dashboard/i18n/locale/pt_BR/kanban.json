@@ -9,19 +9,58 @@
     "PROGRAMA_SEM_PROGRAMA": "Sem programa",
     "SEM_PACIENTES_SEM_PROGRAMA": "Nenhum paciente sem programa associado.",
     "FASES": {
-      "ADMISSAO_TRIAGEM": { "NOME": "Admissão e Triagem Inicial", "TEMPO": "até 72h" },
-      "FASE_1": { "NOME": "Fase 1 – Autocrítica e Aceitação", "TEMPO": "3 a 6 semanas" },
-      "FASE_2": { "NOME": "Fase 2 – Disciplina e Projeto de Vida", "TEMPO": "4 a 8 semanas" },
-      "FASE_3": { "NOME": "Fase 3 – Empatia e Autocuidado", "TEMPO": "4 a 8 semanas" },
-      "FASE_4": { "NOME": "Fase 4 – Identidade, Sustentação e Pré-Alta", "TEMPO": "2 a 4 semanas" },
-      "ALTA_HOSPITALAR": { "NOME": "Alta Hospitalar", "TEMPO": "sem prazo definido" },
-      "TRANSICAO_AMANDA": { "NOME": "Transição AMANDA", "TEMPO": "90 dias" },
-      "DETOX_ADMISSAO": { "NOME": "Admissão", "TEMPO": "até 24h" },
-      "DETOX_SEMANA_1": { "NOME": "Semana 1", "TEMPO": "dias 1-7" },
-      "DETOX_SEMANA_2": { "NOME": "Semana 2", "TEMPO": "dias 8-14" },
-      "DETOX_SEMANA_3": { "NOME": "Semana 3", "TEMPO": "dias 15-21" },
-      "DETOX_SEMANA_4": { "NOME": "Semana 4", "TEMPO": "dias 22-30" },
-      "DETOX_ALTA_POS_ALTA": { "NOME": "Alta e Pós-Alta", "TEMPO": "transição 90 dias" }
+      "ADMISSAO_TRIAGEM": {
+        "NOME": "Admissão e Triagem Inicial",
+        "TEMPO": "até 72h"
+      },
+      "FASE_1": {
+        "NOME": "Fase 1 – Autocrítica e Aceitação",
+        "TEMPO": "3 a 6 semanas"
+      },
+      "FASE_2": {
+        "NOME": "Fase 2 – Disciplina e Projeto de Vida",
+        "TEMPO": "4 a 8 semanas"
+      },
+      "FASE_3": {
+        "NOME": "Fase 3 – Empatia e Autocuidado",
+        "TEMPO": "4 a 8 semanas"
+      },
+      "FASE_4": {
+        "NOME": "Fase 4 – Identidade, Sustentação e Pré-Alta",
+        "TEMPO": "2 a 4 semanas"
+      },
+      "ALTA_HOSPITALAR": {
+        "NOME": "Alta Hospitalar",
+        "TEMPO": "sem prazo definido"
+      },
+      "TRANSICAO_AMANDA": {
+        "NOME": "Transição AMANDA",
+        "TEMPO": "90 dias"
+      },
+      "DETOX_ADMISSAO": {
+        "NOME": "Admissão",
+        "TEMPO": "até 24h"
+      },
+      "DETOX_SEMANA_1": {
+        "NOME": "Semana 1",
+        "TEMPO": "dias 1-7"
+      },
+      "DETOX_SEMANA_2": {
+        "NOME": "Semana 2",
+        "TEMPO": "dias 8-14"
+      },
+      "DETOX_SEMANA_3": {
+        "NOME": "Semana 3",
+        "TEMPO": "dias 15-21"
+      },
+      "DETOX_SEMANA_4": {
+        "NOME": "Semana 4",
+        "TEMPO": "dias 22-30"
+      },
+      "DETOX_ALTA_POS_ALTA": {
+        "NOME": "Alta e Pós-Alta",
+        "TEMPO": "transição 90 dias"
+      }
     },
     "CARD": {
       "DIAS_INTERNADO": "{n} dia de internação | {n} dias de internação",
@@ -141,7 +180,8 @@
         "PLACEHOLDER_ETAPA": "Etapa (ex: f1_f2)",
         "PLACEHOLDER_BLOCO": "Bloco (ex: clinico)",
         "PLACEHOLDER_CHAVE": "chave_do_campo",
-        "PLACEHOLDER_ROTULO": "Rótulo exibido"
+        "PLACEHOLDER_ROTULO": "Rótulo exibido",
+        "COLUNA_SIGILOSO": "Sigiloso"
       },
       "USUARIOS": {
         "SELECIONE_AGENTE": "Selecione um agente",
@@ -180,6 +220,18 @@
         "moderado": "Moderado",
         "alto": "Alto"
       }
+    },
+    "AUDITORIA": {
+      "TITULO": "Auditoria por profissional",
+      "DESCRICAO": "Registros lançados por cada membro da equipe no mês selecionado.",
+      "VOLTAR": "Atividades da equipe",
+      "MES": "Mês de referência",
+      "PROFISSIONAL": "Profissional",
+      "SELECIONE_PROFISSIONAL": "— Selecione —",
+      "SEM_REGISTROS_MES": "Nenhum registro encontrado para este mês.",
+      "SEM_PROFISSIONAL": "Selecione um profissional para ver os registros.",
+      "SEM_REGISTROS": "Nenhum registro de {nome} neste mês.",
+      "VER_AUDITORIA": "Auditoria"
     }
   }
 }

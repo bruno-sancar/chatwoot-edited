@@ -120,6 +120,7 @@ export function useFocohFormularios() {
       rotulo: definicao.rotulo,
       tipo_campo: definicao.tipo_campo,
       obrigatorio: definicao.obrigatorio,
+      sigiloso: definicao.sigiloso ?? false,
       valor,
     }));
 
@@ -194,4 +195,5 @@ export function useFocohFormularios() {
     carregarHistorico,
   };
 }
+
 

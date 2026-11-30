@@ -12,7 +12,7 @@ import { useFocohConfiguracao } from 'dashboard/routes/dashboard/kanban/composab
 
 /**
  * "Propriedades por etapa" — a aba mais citada no Mapa Objetivo. Edição
- * rasa: rótulo, obrigatório, ativo. Tipo de campo e chave não mudam depois
+ * rasa: rótulo, obrigatório, ativo, sigiloso. Tipo de campo e chave não mudam depois
  * de criados (ver comentário em useFocohConfiguracao.atualizarPropriedade).
  */
 const props = defineProps({
@@ -61,11 +61,17 @@ const headers = computed(() => [
   t('FOCOH_KANBAN.CONFIGURACOES.PROPRIEDADES.COLUNA_BLOCO'),
   t('FOCOH_KANBAN.CONFIGURACOES.PROPRIEDADES.COLUNA_TIPO'),
   t('FOCOH_KANBAN.CONFIGURACOES.PROPRIEDADES.COLUNA_OBRIGATORIO'),
+  t('FOCOH_KANBAN.CONFIGURACOES.PROPRIEDADES.COLUNA_SIGILOSO'),
   t('FOCOH_KANBAN.CONFIGURACOES.PROPRIEDADES.COLUNA_ATIVO'),
 ]);
 
 const onToggleObrigatorio = async (propriedade, valor) => {
   const { ok, error } = await atualizarPropriedade(propriedade.id, { obrigatorio: valor });
+  if (!ok) useAlert(error?.message ?? t('FOCOH_KANBAN.CONFIGURACOES.ERRO_SALVAR'));
+};
+
+const onToggleSigiloso = async (propriedade, valor) => {
+  const { ok, error } = await atualizarPropriedade(propriedade.id, { sigiloso: valor });
   if (!ok) useAlert(error?.message ?? t('FOCOH_KANBAN.CONFIGURACOES.ERRO_SALVAR'));
 };
 
@@ -134,6 +140,13 @@ onMounted(() => carregarPropriedades());
               :model-value="propriedade.obrigatorio"
               :disabled="!podeEditar"
               @change="valor => onToggleObrigatorio(propriedade, valor)"
+            />
+          </BaseTableCell>
+          <BaseTableCell>
+            <Switch
+              :model-value="propriedade.sigiloso ?? false"
+              :disabled="!podeEditar"
+              @change="valor => onToggleSigiloso(propriedade, valor)"
             />
           </BaseTableCell>
           <BaseTableCell>
