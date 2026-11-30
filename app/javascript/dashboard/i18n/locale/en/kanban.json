@@ -7,19 +7,58 @@
     "PROGRAMA_JORNADA": "Jornada de Superação",
     "PROGRAMA_DETOX": "Detox (30 days)",
     "FASES": {
-      "ADMISSAO_TRIAGEM": { "NOME": "Admission and Initial Triage", "TEMPO": "up to 72h" },
-      "FASE_1": { "NOME": "Phase 1 – Self-awareness and Acceptance", "TEMPO": "3 to 6 weeks" },
-      "FASE_2": { "NOME": "Phase 2 – Discipline and Life Project", "TEMPO": "4 to 8 weeks" },
-      "FASE_3": { "NOME": "Phase 3 – Empathy and Self-care", "TEMPO": "4 to 8 weeks" },
-      "FASE_4": { "NOME": "Phase 4 – Identity, Sustainment and Pre-discharge", "TEMPO": "2 to 4 weeks" },
-      "ALTA_HOSPITALAR": { "NOME": "Hospital Discharge", "TEMPO": "no set duration" },
-      "TRANSICAO_AMANDA": { "NOME": "AMANDA Transition", "TEMPO": "90 days" },
-      "DETOX_ADMISSAO": { "NOME": "Admission", "TEMPO": "up to 24h" },
-      "DETOX_SEMANA_1": { "NOME": "Week 1", "TEMPO": "days 1-7" },
-      "DETOX_SEMANA_2": { "NOME": "Week 2", "TEMPO": "days 8-14" },
-      "DETOX_SEMANA_3": { "NOME": "Week 3", "TEMPO": "days 15-21" },
-      "DETOX_SEMANA_4": { "NOME": "Week 4", "TEMPO": "days 22-30" },
-      "DETOX_ALTA_POS_ALTA": { "NOME": "Discharge and Post-discharge", "TEMPO": "90-day transition" }
+      "ADMISSAO_TRIAGEM": {
+        "NOME": "Admission and Initial Triage",
+        "TEMPO": "up to 72h"
+      },
+      "FASE_1": {
+        "NOME": "Phase 1 – Self-awareness and Acceptance",
+        "TEMPO": "3 to 6 weeks"
+      },
+      "FASE_2": {
+        "NOME": "Phase 2 – Discipline and Life Project",
+        "TEMPO": "4 to 8 weeks"
+      },
+      "FASE_3": {
+        "NOME": "Phase 3 – Empathy and Self-care",
+        "TEMPO": "4 to 8 weeks"
+      },
+      "FASE_4": {
+        "NOME": "Phase 4 – Identity, Sustainment and Pre-discharge",
+        "TEMPO": "2 to 4 weeks"
+      },
+      "ALTA_HOSPITALAR": {
+        "NOME": "Hospital Discharge",
+        "TEMPO": "no set duration"
+      },
+      "TRANSICAO_AMANDA": {
+        "NOME": "AMANDA Transition",
+        "TEMPO": "90 days"
+      },
+      "DETOX_ADMISSAO": {
+        "NOME": "Admission",
+        "TEMPO": "up to 24h"
+      },
+      "DETOX_SEMANA_1": {
+        "NOME": "Week 1",
+        "TEMPO": "days 1-7"
+      },
+      "DETOX_SEMANA_2": {
+        "NOME": "Week 2",
+        "TEMPO": "days 8-14"
+      },
+      "DETOX_SEMANA_3": {
+        "NOME": "Week 3",
+        "TEMPO": "days 15-21"
+      },
+      "DETOX_SEMANA_4": {
+        "NOME": "Week 4",
+        "TEMPO": "days 22-30"
+      },
+      "DETOX_ALTA_POS_ALTA": {
+        "NOME": "Discharge and Post-discharge",
+        "TEMPO": "90-day transition"
+      }
     },
     "CARD": {
       "DIAS_INTERNADO": "{n} day admitted | {n} days admitted",
@@ -134,7 +173,8 @@
         "PLACEHOLDER_ETAPA": "Stage (e.g. f1_f2)",
         "PLACEHOLDER_BLOCO": "Block (e.g. clinico)",
         "PLACEHOLDER_CHAVE": "field_key",
-        "PLACEHOLDER_ROTULO": "Displayed label"
+        "PLACEHOLDER_ROTULO": "Displayed label",
+        "COLUNA_SIGILOSO": "Confidential"
       },
       "USUARIOS": {
         "SELECIONE_AGENTE": "Select an agent",
@@ -173,6 +213,18 @@
         "moderado": "Moderate",
         "alto": "High"
       }
+    },
+    "AUDITORIA": {
+      "TITULO": "Audit by professional",
+      "DESCRICAO": "Records submitted by each team member in the selected month.",
+      "VOLTAR": "Team activities",
+      "MES": "Reference month",
+      "PROFISSIONAL": "Professional",
+      "SELECIONE_PROFISSIONAL": "— Select —",
+      "SEM_REGISTROS_MES": "No records found for this month.",
+      "SEM_PROFISSIONAL": "Select a professional to view records.",
+      "SEM_REGISTROS": "No records for {nome} this month.",
+      "VER_AUDITORIA": "Audit"
     }
   }
 }
