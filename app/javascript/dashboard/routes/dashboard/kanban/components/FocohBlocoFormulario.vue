@@ -13,6 +13,7 @@ const props = defineProps({
   opcoesDecisao: { type: Array, default: () => [
     { value: 'apto', label: 'Apto' },
     { value: 'nao_apto', label: 'Não apto' },
+    { value: 'nenhuma_das_anteriores', label: 'Nenhuma das anteriores' },
   ]},
   isSubmitting: { type: Boolean, default: false },
   ultimoEnvio: { type: Object, default: null },
