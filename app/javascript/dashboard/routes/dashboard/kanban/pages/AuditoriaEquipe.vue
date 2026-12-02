@@ -23,7 +23,10 @@ const mesAtual = ref(
 
 // Lista de profissionais do mês
 const profissionais = ref([]);
-const profissionalSelecionado = ref(null);
+const profissionalSelecionado = ref(null); // { autor_id, autor_nome }
+
+// Registros com campos expandidos visíveis
+const camposExpandidos = ref(new Set());
 
 // Registros do profissional selecionado
 const registros = ref([]);
@@ -92,22 +95,36 @@ const carregarProfissionais = async () => {
 
   const { data, error } = await supabase
     .from('respostas_formulario')
-    .select('autor_nome, autor_papel')
+    .select('autor_nome, autor_papel, autor_id')
     .gte('enviado_em', inicio)
     .lte('enviado_em', fim)
     .not('autor_nome', 'is', null);
 
   if (error) return;
 
+  // Deduplicar por autor_id quando disponível, senão por autor_nome
   const unique = new Map();
   for (const r of data ?? []) {
-    if (r.autor_nome && !unique.has(r.autor_nome)) {
-      unique.set(r.autor_nome, r);
-    }
+    const chave = r.autor_id != null ? `id:${r.autor_id}` : `nome:${r.autor_nome}`;
+    if (r.autor_nome && !unique.has(chave)) unique.set(chave, r);
   }
   profissionais.value = [...unique.values()].sort((a, b) =>
     a.autor_nome.localeCompare(b.autor_nome, 'pt-BR')
   );
+};
+
+// ---- Formatar timestamp em horário de Brasília ----
+const formatarBrasilia = iso => {
+  if (!iso) return '—';
+  try {
+    return new Intl.DateTimeFormat('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    }).format(new Date(iso));
+  } catch {
+    return iso;
+  }
 };
 
 // ---- Carrega registros do profissional selecionado ----
@@ -127,7 +144,7 @@ const carregarRegistros = async () => {
 
   try {
     await obterFocohToken();
-    const { data, error } = await supabase
+    let query = supabase
       .from('respostas_formulario')
       .select(`
         id,
@@ -141,12 +158,22 @@ const carregarRegistros = async () => {
         campos,
         autor_nome,
         autor_papel,
+        autor_id,
         pacientes ( nome )
       `)
-      .eq('autor_nome', profissionalSelecionado.value)
       .gte('enviado_em', inicio)
       .lte('enviado_em', fim)
       .order('enviado_em', { ascending: false });
+
+    // Filtrar por autor_id quando disponível (mais confiável), senão por nome
+    const prof = profissionalSelecionado.value;
+    if (prof.autor_id != null) {
+      query = query.eq('autor_id', prof.autor_id);
+    } else {
+      query = query.eq('autor_nome', prof.autor_nome);
+    }
+
+    const { data, error } = await query;
 
     if (error) throw error;
 
@@ -279,8 +306,8 @@ function mesesDisponiveis() {
             <option :value="null">— Selecione —</option>
             <option
               v-for="p in profissionais"
-              :key="p.autor_nome"
-              :value="p.autor_nome"
+              :key="p.autor_id ?? p.autor_nome"
+              :value="p"
             >
               {{ p.autor_nome }}
               <template v-if="p.autor_papel"> ({{ p.autor_papel }})</template>
@@ -319,7 +346,7 @@ function mesesDisponiveis() {
         <!-- Sem registros -->
         <div v-else-if="!registros.length" class="flex flex-col items-center justify-center py-20 gap-3 text-n-slate-10">
           <span class="i-lucide-file-x w-10 h-10 text-n-slate-8" />
-          <p class="text-body-main">Nenhum registro de <strong class="text-n-slate-12">{{ profissionalSelecionado }}</strong> neste mês.</p>
+          <p class="text-body-main">Nenhum registro de <strong class="text-n-slate-12">{{ profissionalSelecionado?.autor_nome }}</strong> neste mês.</p>
         </div>
 
         <!-- Registros agrupados por paciente -->
@@ -353,29 +380,53 @@ function mesesDisponiveis() {
                 <li
                   v-for="reg in grupo.registros"
                   :key="reg.id"
-                  class="px-4 py-3 flex items-start justify-between gap-3"
+                  class="px-4 py-3 flex flex-col gap-2"
                 >
-                  <div class="flex flex-col gap-0.5 min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <span class="text-body-sm font-medium text-n-slate-12">
-                        {{ TIPO_LABEL[reg.formulario_tipo] ?? reg.formulario_tipo }}
-                        <template v-if="reg.bloco"> · {{ BLOCO_LABEL[reg.bloco] ?? reg.bloco }}</template>
-                      </span>
-                      <span
-                        v-if="reg.resultado"
-                        class="rounded-full px-2 py-0.5 text-label-small"
-                        :class="corResultado(reg.resultado)"
-                      >
-                        {{ reg.resultado }}
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex flex-col gap-0.5 min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-body-sm font-medium text-n-slate-12">
+                          {{ TIPO_LABEL[reg.formulario_tipo] ?? reg.formulario_tipo }}
+                          <template v-if="reg.bloco"> · {{ BLOCO_LABEL[reg.bloco] ?? reg.bloco }}</template>
+                        </span>
+                        <span
+                          v-if="reg.resultado"
+                          class="rounded-full px-2 py-0.5 text-label-small"
+                          :class="corResultado(reg.resultado)"
+                        >
+                          {{ reg.resultado }}
+                        </span>
+                      </div>
+                      <span class="text-label-small text-n-slate-10">
+                        {{ formatarBrasilia(reg.enviado_em) }} · Ref.: {{ reg.data_referencia ?? '—' }}
                       </span>
                     </div>
-                    <span class="text-label-small text-n-slate-10">
-                      Ref.: {{ reg.data_referencia ?? '—' }}
-                    </span>
+                    <button
+                      v-if="reg.campos?.length"
+                      type="button"
+                      class="text-label-small text-n-slate-10 hover:text-n-brand transition-colors shrink-0 flex items-center gap-1"
+                      @click="camposExpandidos.has(reg.id) ? camposExpandidos.delete(reg.id) : camposExpandidos.add(reg.id)"
+                    >
+                      <span :class="camposExpandidos.has(reg.id) ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'" class="w-3.5 h-3.5" />
+                      {{ reg.campos.length }} campos
+                    </button>
                   </div>
-                  <span class="text-label-small text-n-slate-10 shrink-0">
-                    {{ new Date(reg.enviado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) }}
-                  </span>
+                  <!-- Campos expandidos -->
+                  <div v-if="camposExpandidos.has(reg.id)" class="rounded-lg bg-n-surface-2 border border-n-weak p-3 flex flex-col gap-1.5">
+                    <div
+                      v-for="campo in reg.campos.filter(c => !c.sigiloso)"
+                      :key="campo.campo_chave"
+                      class="flex gap-2 text-label-small"
+                    >
+                      <span class="text-n-slate-10 shrink-0 w-40 truncate" :title="campo.rotulo">{{ campo.rotulo }}</span>
+                      <span class="text-n-slate-12 font-medium flex-1">
+                        {{ campo.valor ?? '—' }}
+                      </span>
+                    </div>
+                    <p v-if="reg.campos.some(c => c.sigiloso)" class="text-label-small text-n-slate-10 italic mt-1">
+                      Campos sigilosos omitidos.
+                    </p>
+                  </div>
                 </li>
               </ol>
             </div>
