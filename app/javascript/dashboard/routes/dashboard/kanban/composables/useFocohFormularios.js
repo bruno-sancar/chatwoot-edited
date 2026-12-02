@@ -105,6 +105,7 @@ export function useFocohFormularios() {
     resultado,
     autorPapel,
     autorNome,
+    autorId,
   }) => {
     const supabase = getFocohSupabaseClient();
     if (!supabase) return { ok: false };
@@ -135,6 +136,7 @@ export function useFocohFormularios() {
           data_referencia: dataReferencia,
           autor_papel: autorPapel ?? null,
           autor_nome: autorNome ?? null,
+          autor_id: autorId ?? null,
           campos,
           resultado: resultado ?? null,
         })

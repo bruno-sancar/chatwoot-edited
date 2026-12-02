@@ -16,6 +16,7 @@ import { getFocohSupabaseClient, obterFocohToken } from '../focohSupabaseClient'
 const { t } = useI18n();
 const store = useStore();
 const currentUserName = () => store.getters['auth/getCurrentUser']?.name ?? '';
+const currentUserId = () => store.getters['auth/getCurrentUser']?.id ?? null;
 const route = useRoute();
 const router = useRouter();
 const pacienteId = route.params.pacienteId;
@@ -146,6 +147,7 @@ const onEnviarBloco = async (bloco, { respostas, resultado }) => {
     respostas,
     resultado,
     autorNome: currentUserName(),
+    autorId: currentUserId(),
   });
 
   if (ok) {

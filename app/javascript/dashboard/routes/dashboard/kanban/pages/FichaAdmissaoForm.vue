@@ -16,6 +16,7 @@ const TEAM_PSICOLOGOS = 12;
 const { t } = useI18n();
 const store = useStore();
 const currentUserName = () => store.getters['auth/getCurrentUser']?.name ?? '';
+const currentUserId = () => store.getters['auth/getCurrentUser']?.id ?? null;
 const route = useRoute();
 const pacienteId = route.params.pacienteId;
 
@@ -128,6 +129,7 @@ const onEnviarBloco = async (bloco, { respostas }) => {
     dataReferencia: new Date().toISOString().slice(0, 10),
     respostas,
     autorNome: currentUserName(),
+    autorId: currentUserId(),
   });
 
   if (ok) {
