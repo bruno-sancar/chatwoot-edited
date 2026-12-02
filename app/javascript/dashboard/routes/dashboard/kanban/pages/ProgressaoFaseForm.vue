@@ -235,7 +235,7 @@ onMounted(async () => {
             :com-decisao="BLOCOS_COM_DECISAO.has(bloco)"
             :is-submitting="isSubmitting"
             :ultimo-envio="ultimoEnvioPorBloco[bloco]"
-            :enviado="blocoEnviadoNestaVisita.has(bloco)"
+            :enviado="blocoEnviadoNestaVisita.has(bloco) || !!ultimoEnvioPorBloco[bloco]"
             @enviar="payload => onEnviarBloco(bloco, payload)"
           />
 
