@@ -55,7 +55,32 @@ const LAUDO_LABEL = {
   disciplinar: 'Disciplinar',
 };
 
+const TEAM_MEDICOS = 9;
+const TEAM_PSICOLOGOS = 12;
+
 const { moverPaciente } = useFocohKanban();
+
+const medicos = computed(() => store.getters['teamMembers/getTeamMembers'](TEAM_MEDICOS));
+const psicologos = computed(() => store.getters['teamMembers/getTeamMembers'](TEAM_PSICOLOGOS));
+
+const medicoNome = computed(() => {
+  const id = paciente.value?.medico_responsavel_chatwoot_id;
+  return id ? (medicos.value.find(m => m.id === id)?.name ?? null) : null;
+});
+
+const psicologoNome = computed(() => {
+  const id = paciente.value?.psicologo_gerente_caso_chatwoot_id;
+  return id ? (psicologos.value.find(p => p.id === id)?.name ?? null) : null;
+});
+
+// FOCO-129: avaliador esperado por bloco
+const responsavelBloco = computed(() => ({
+  clinico:     medicoNome.value,
+  terapeutico: psicologoNome.value,
+  disciplinar: null,
+  risco_sustentabilidade:   psicologoNome.value,
+  rede_apoio_continuidade:  psicologoNome.value,
+}));
 
 const paciente = ref(null);
 const isLoadingPaciente = ref(true);
@@ -130,7 +155,7 @@ const carregarPaciente = async () => {
     await obterFocohToken();
     const { data, error } = await supabase
       .from('pacientes')
-      .select('id, nome, fase, programa')
+      .select('id, nome, fase, programa, medico_responsavel_chatwoot_id, psicologo_gerente_caso_chatwoot_id')
       .eq('id', pacienteId)
       .single();
 
@@ -196,6 +221,8 @@ onMounted(async () => {
     });
   }
   await Promise.all([carregarHistorico(pacienteId), carregarCardData()]);
+  store.dispatch('teamMembers/get', { teamId: TEAM_MEDICOS });
+  store.dispatch('teamMembers/get', { teamId: TEAM_PSICOLOGOS });
 });
 </script>
 
@@ -240,17 +267,25 @@ onMounted(async () => {
         </div>
 
         <div v-else class="flex flex-col gap-4">
-          <FocohBlocoFormulario
-            v-for="{ bloco, defs } in blocos"
-            :key="bloco"
-            :titulo="t(BLOCO_TITULO[bloco] ?? bloco)"
-            :definicoes="defs"
-            :com-decisao="BLOCOS_COM_DECISAO.has(bloco)"
-            :is-submitting="isSubmitting"
-            :ultimo-envio="ultimoEnvioPorBloco[bloco]"
-            :enviado="blocoEnviadoNestaVisita.has(bloco) || !!ultimoEnvioPorBloco[bloco]"
-            @enviar="payload => onEnviarBloco(bloco, payload)"
-          />
+          <div v-for="{ bloco, defs } in blocos" :key="bloco" class="flex flex-col gap-1">
+            <FocohBlocoFormulario
+              :titulo="t(BLOCO_TITULO[bloco] ?? bloco)"
+              :definicoes="defs"
+              :com-decisao="BLOCOS_COM_DECISAO.has(bloco)"
+              :is-submitting="isSubmitting"
+              :ultimo-envio="ultimoEnvioPorBloco[bloco]"
+              :enviado="blocoEnviadoNestaVisita.has(bloco) || !!ultimoEnvioPorBloco[bloco]"
+              @enviar="payload => onEnviarBloco(bloco, payload)"
+            />
+            <!-- FOCO-129: avaliador esperado por bloco -->
+            <p
+              v-if="responsavelBloco[bloco]"
+              class="px-1 text-label-small text-n-slate-10 flex items-center gap-1"
+            >
+              <span class="i-lucide-user-check size-3" />
+              {{ responsavelBloco[bloco] }}
+            </p>
+          </div>
 
           <!-- FOCO-115 + FOCO-131: Área de avanço de fase -->
           <div class="border-t border-n-weak pt-5 mt-1 flex flex-col gap-3">
