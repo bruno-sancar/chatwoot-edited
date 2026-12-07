@@ -29,6 +29,15 @@ const TRANSICAO_POR_FASE = {
   fase4_identidade:  'f4_alta',
 };
 
+// FOCO-133: label legível para o cabeçalho
+const TRANSICAO_LABEL = {
+  admissao_f1: 'Admissão → Fase 1',
+  f1_f2:       'Fase 1 → Fase 2',
+  f2_f3:       'Fase 2 → Fase 3',
+  f3_f4:       'Fase 3 → Fase 4',
+  f4_alta:     'Fase 4 → Alta',
+};
+
 const BLOCO_ORDEM = ['clinico', 'terapeutico', 'disciplinar', 'risco_sustentabilidade', 'rede_apoio_continuidade'];
 
 const BLOCO_TITULO = {
@@ -240,7 +249,7 @@ onMounted(async () => {
               {{ t('FOCOH_KANBAN.PROGRESSAO.TITULO') }}
             </h1>
             <p class="mt-1 text-body-main text-n-slate-11">
-              {{ paciente.nome }}<template v-if="transicao"> · {{ transicao }}</template>
+              {{ paciente.nome }}<template v-if="transicao"> · {{ TRANSICAO_LABEL[transicao] ?? transicao }}</template>
             </p>
           </div>
         </header>
