@@ -216,9 +216,9 @@
       "RESULTADO": {
         "apto": "Apto",
         "nao_apto": "Não apto",
-        "baixo": "Baixo",
-        "moderado": "Moderado",
-        "alto": "Alto"
+        "baixo": "Risco de Suicídio Baixo",
+        "moderado": "Risco de Suicídio Moderado",
+        "alto": "Risco de Suicídio Alto"
       }
     },
     "AUDITORIA": {
