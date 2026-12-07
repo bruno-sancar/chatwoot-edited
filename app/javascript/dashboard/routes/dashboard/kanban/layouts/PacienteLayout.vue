@@ -49,6 +49,13 @@ const RISCO_COR = {
   alto: 'bg-n-ruby-3 text-n-ruby-11',
 };
 
+// FOCO-134: rótulo legível com prefixo "Risco de Suicídio"
+const RISCO_LABEL = {
+  baixo:    'Risco de Suicídio Baixo',
+  moderado: 'Risco de Suicídio Moderado',
+  alto:     'Risco de Suicídio Alto',
+};
+
 const getMondayThisWeek = () => {
   const d = new Date();
   const day = d.getDay();
@@ -67,7 +74,7 @@ const riscoCor = computed(() => RISCO_COR[ultimaAvaliacaoRisco.value?.resultado]
 
 const riscoLabel = computed(() => {
   const r = ultimaAvaliacaoRisco.value?.resultado;
-  return r ? t(`FOCOH_KANBAN.HISTORICO.RESULTADO.${r}`) : null;
+  return r ? (RISCO_LABEL[r] ?? t(`FOCOH_KANBAN.HISTORICO.RESULTADO.${r}`)) : null;
 });
 
 const tipoContatoBadge = computed(() => {
