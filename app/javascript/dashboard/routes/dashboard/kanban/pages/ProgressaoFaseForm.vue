@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useStore } from 'vuex';
@@ -104,6 +104,12 @@ const ultimoEnvioPorBloco = computed(() => {
   return mapa;
 });
 
+// FOCO-131: todos os blocos desta transição foram enviados pelo menos uma vez
+const todosOsBlocosEnviados = computed(() =>
+  blocos.value.length > 0 &&
+  blocos.value.every(({ bloco }) => !!ultimoEnvioPorBloco.value[bloco])
+);
+
 const carregarCardData = async () => {
   const supabase = getFocohSupabaseClient();
   if (!supabase) return;
@@ -155,6 +161,11 @@ const onEnviarBloco = async (bloco, { respostas, resultado }) => {
     blocoEnviadoNestaVisita.value = new Set([...blocoEnviadoNestaVisita.value, bloco]);
     await carregarHistorico(pacienteId);
     await carregarCardData();
+
+    // FOCO-131: avanço automático quando todos os blocos foram enviados e pode_avancar
+    if (todosOsBlocosEnviados.value && podeAvancar.value) {
+      await onAvancarFase();
+    }
   } else {
     useAlert(error?.message ?? t('FOCOH_KANBAN.BLOCO.ENVIAR'));
   }
@@ -241,10 +252,34 @@ onMounted(async () => {
             @enviar="payload => onEnviarBloco(bloco, payload)"
           />
 
-          <!-- FOCO-115: Botão de avanço de fase com trava de laudos semanais -->
+          <!-- FOCO-115 + FOCO-131: Área de avanço de fase -->
           <div class="border-t border-n-weak pt-5 mt-1 flex flex-col gap-3">
+
+            <!-- FOCO-131: Banner "todos enviados, avançando..." durante avanço automático -->
             <div
-              v-if="!podeAvancar"
+              v-if="isAvancando"
+              class="flex items-center gap-3 rounded-xl p-4 bg-n-teal-2 border border-n-teal-6"
+            >
+              <Spinner :size="16" />
+              <p class="text-body-sm font-medium text-n-teal-11">
+                Todos os blocos enviados — avançando para a próxima fase…
+              </p>
+            </div>
+
+            <!-- FOCO-131: Banner "todos enviados, aguardando desbloqueio" -->
+            <div
+              v-else-if="todosOsBlocosEnviados && !podeAvancar"
+              class="flex items-center gap-3 rounded-xl p-4 bg-n-teal-2 border border-n-teal-6"
+            >
+              <span class="i-lucide-check-circle text-lg text-n-teal-11 shrink-0" />
+              <p class="text-body-sm font-medium text-n-teal-11">
+                Todos os blocos foram enviados.
+              </p>
+            </div>
+
+            <!-- FOCO-115: Banner de bloqueio de laudos pendentes -->
+            <div
+              v-if="!podeAvancar && !isAvancando"
               class="flex flex-col gap-1.5 rounded-xl p-4 bg-n-amber-2 border border-n-amber-6"
             >
               <p class="text-body-sm font-medium text-n-amber-11">
@@ -265,11 +300,12 @@ onMounted(async () => {
               </p>
             </div>
 
+            <!-- Botão manual (disponível enquanto não está avançando automaticamente) -->
             <Button
-              :label="isAvancando ? 'Avançando...' : 'Avançar para próxima fase'"
+              v-if="!isAvancando"
+              :label="'Avançar para próxima fase'"
               icon="i-lucide-arrow-right"
-              :is-loading="isAvancando"
-              :disabled="!podeAvancar || isAvancando"
+              :disabled="!podeAvancar"
               @click="onAvancarFase"
             />
           </div>
@@ -279,7 +315,3 @@ onMounted(async () => {
     <FocohNavegacaoPaciente />
   </section>
 </template>
-
-
-
-
