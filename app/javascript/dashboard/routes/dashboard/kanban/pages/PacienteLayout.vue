@@ -70,10 +70,11 @@ const diasInternado = computed(() => {
   return Math.floor(diff / 86400000);
 });
 
-const riscoCor = computed(() => RISCO_COR[ultimaAvaliacaoRisco.value?.resultado] ?? '');
+const riscoCor = computed(() => RISCO_COR[ultimaAvaliacaoRisco.value?.nivel] ?? '');
 
+// FOCO-134: usar tabela avaliacoes_risco (campo nivel), não respostas_formulario
 const riscoLabel = computed(() => {
-  const r = ultimaAvaliacaoRisco.value?.resultado;
+  const r = ultimaAvaliacaoRisco.value?.nivel;
   return r ? t(`FOCOH_KANBAN.HISTORICO.RESULTADO.${r}`) : null;
 });
 
@@ -130,11 +131,10 @@ onMounted(async () => {
       .eq('id', pacienteId)
       .single(),
     supabase
-      .from('respostas_formulario')
-      .select('resultado, enviado_em')
+      .from('avaliacoes_risco')
+      .select('nivel, avaliado_em')
       .eq('paciente_id', pacienteId)
-      .eq('formulario_tipo', 'avaliacao_risco')
-      .order('enviado_em', { ascending: false })
+      .order('avaliado_em', { ascending: false })
       .limit(1),
     supabase
       .from('respostas_formulario')
