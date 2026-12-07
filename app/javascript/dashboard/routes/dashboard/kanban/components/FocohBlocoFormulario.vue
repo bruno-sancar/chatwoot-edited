@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref, computed, watch } from 'vue';
+import { reactive, ref, computed, watch, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
@@ -25,6 +25,30 @@ const valores = reactive({});
 const decisao = ref('');
 const tentouEnviar = ref(false);
 const aberto = ref(true);
+
+// FOCO-128: alerta inline com duração mínima e botão de fechar
+const alertaEnvio = ref(false);
+let alertaTimeout = null;
+const ALERTA_DURACAO_MS = 4000;
+
+watch(
+  () => props.enviado,
+  (novoValor, anteriorValor) => {
+    if (novoValor && !anteriorValor) {
+      alertaEnvio.value = true;
+      clearTimeout(alertaTimeout);
+      alertaTimeout = setTimeout(fecharAlerta, ALERTA_DURACAO_MS);
+    }
+  }
+);
+
+const fecharAlerta = () => {
+  clearTimeout(alertaTimeout);
+  alertaEnvio.value = false;
+  aberto.value = false;
+};
+
+onUnmounted(() => clearTimeout(alertaTimeout));
 
 watch(
   () => props.valoresIniciais,
@@ -87,6 +111,27 @@ const enviar = () => {
     </button>
 
     <div v-show="aberto" class="flex flex-col gap-5 px-5 pb-5">
+      <!-- FOCO-128: alerta de envio bem-sucedido com duração mínima e botão de fechar -->
+      <div
+        v-if="alertaEnvio"
+        class="flex items-center justify-between gap-3 rounded-lg px-4 py-3 bg-n-teal-2 border border-n-teal-6"
+      >
+        <div class="flex items-center gap-2">
+          <span class="i-lucide-check-circle size-4 text-n-teal-11 shrink-0" />
+          <p class="text-body-sm font-medium text-n-teal-11">
+            {{ t('FOCOH_KANBAN.BLOCO.ENVIADO') }} com sucesso.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="text-n-teal-10 hover:text-n-teal-12 transition-colors"
+          :aria-label="t('FOCOH_KANBAN.BLOCO.FECHAR_ALERTA')"
+          @click="fecharAlerta"
+        >
+          <span class="i-lucide-x size-4" />
+        </button>
+      </div>
+
       <!-- Campos do formulário -->
       <div class="flex flex-col gap-4">
         <FocohCampoFormulario
