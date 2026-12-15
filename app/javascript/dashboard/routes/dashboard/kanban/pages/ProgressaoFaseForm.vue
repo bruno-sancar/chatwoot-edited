@@ -50,6 +50,14 @@ const BLOCO_TITULO = {
 
 const BLOCOS_COM_DECISAO = new Set(['clinico', 'terapeutico', 'disciplinar']);
 
+// FOCO-146: Bloco 4 avalia nível de risco (baixo/moderado/alto)
+const BLOCOS_COM_DECISAO_RISCO = new Set(['risco_sustentabilidade']);
+const OPCOES_DECISAO_RISCO = [
+  { value: 'baixo', label: 'Risco Baixo' },
+  { value: 'moderado', label: 'Risco Moderado' },
+  { value: 'alto', label: 'Risco Alto' },
+];
+
 const PROXIMA_FASE = {
   admissao_triagem:  'fase1_autocritica',
   fase1_autocritica: 'fase2_disciplina',
@@ -95,6 +103,7 @@ const paciente = ref(null);
 const isLoadingPaciente = ref(true);
 const erroPaciente = ref(null);
 const blocoEnviadoNestaVisita = ref(new Set());
+const resultadoBlocoRisco = ref(null); // FOCO-146: null | 'baixo' | 'moderado' | 'alto'
 const cardData = ref(null);
 const isAvancando = ref(false);
 
@@ -112,6 +121,11 @@ const {
 const transicao = computed(() => TRANSICAO_POR_FASE[paciente.value?.fase] ?? null);
 const podeAvancar = computed(() => cardData.value?.pode_avancar ?? false);
 const laudosPendentes = computed(() => cardData.value?.laudos_pendentes ?? []);
+
+// FOCO-146: bloqueia avanço quando Bloco 4 indica risco moderado ou alto
+const blocoRiscoBloqueado = computed(() =>
+  resultadoBlocoRisco.value === 'moderado' || resultadoBlocoRisco.value === 'alto'
+);
 
 const blocos = computed(() => {
   const ordemMap = Object.fromEntries(BLOCO_ORDEM.map((b, i) => [b, i]));
@@ -193,11 +207,12 @@ const onEnviarBloco = async (bloco, { respostas, resultado }) => {
   if (ok) {
     useAlert(t('FOCOH_KANBAN.PROGRESSAO.ENVIADO'));
     blocoEnviadoNestaVisita.value = new Set([...blocoEnviadoNestaVisita.value, bloco]);
+    if (bloco === 'risco_sustentabilidade') resultadoBlocoRisco.value = resultado; // FOCO-146
     await carregarHistorico(pacienteId);
     await carregarCardData();
 
-    // FOCO-131: avanço automático quando todos os blocos foram enviados e pode_avancar
-    if (todosOsBlocosEnviados.value && podeAvancar.value) {
+    // FOCO-131 + FOCO-146: auto-avanço bloqueado se risco moderado/alto no Bloco 4
+    if (todosOsBlocosEnviados.value && podeAvancar.value && !blocoRiscoBloqueado.value) {
       await onAvancarFase();
     }
   } else {
@@ -206,7 +221,7 @@ const onEnviarBloco = async (bloco, { respostas, resultado }) => {
 };
 
 const onAvancarFase = async () => {
-  if (!podeAvancar.value) return;
+  if (!podeAvancar.value || blocoRiscoBloqueado.value) return; // FOCO-146
   const faseDestino = PROXIMA_FASE[paciente.value?.fase];
   if (!faseDestino) return;
 
@@ -280,7 +295,8 @@ onMounted(async () => {
             <FocohBlocoFormulario
               :titulo="t(BLOCO_TITULO[bloco] ?? bloco)"
               :definicoes="defs"
-              :com-decisao="BLOCOS_COM_DECISAO.has(bloco)"
+              :com-decisao="BLOCOS_COM_DECISAO.has(bloco) || BLOCOS_COM_DECISAO_RISCO.has(bloco)"
+              :opcoes-decisao="BLOCOS_COM_DECISAO_RISCO.has(bloco) ? OPCOES_DECISAO_RISCO : undefined"
               :is-submitting="isSubmitting"
               :ultimo-envio="ultimoEnvioPorBloco[bloco]"
               :enviado="blocoEnviadoNestaVisita.has(bloco) || !!ultimoEnvioPorBloco[bloco]"
@@ -321,9 +337,22 @@ onMounted(async () => {
               </p>
             </div>
 
+            <!-- FOCO-146: Banner de bloqueio por risco Bloco 4 -->
+            <div
+              v-if="blocoRiscoBloqueado && !isAvancando"
+              class="flex flex-col gap-1.5 rounded-xl p-4 bg-n-ruby-2 border border-n-ruby-6"
+            >
+              <p class="text-body-sm font-medium text-n-ruby-11">
+                Avanço de fase bloqueado — Risco <span class="capitalize font-semibold">{{ resultadoBlocoRisco }}</span>
+              </p>
+              <p class="text-label-small text-n-ruby-10">
+                O Bloco 4 indica risco acima de Baixo. É necessária uma nova Avaliação de Risco formal para liberar o avanço.
+              </p>
+            </div>
+
             <!-- FOCO-115: Banner de bloqueio de laudos pendentes -->
             <div
-              v-if="!podeAvancar && !isAvancando"
+              v-if="!podeAvancar && !isAvancando && !blocoRiscoBloqueado"
               class="flex flex-col gap-1.5 rounded-xl p-4 bg-n-amber-2 border border-n-amber-6"
             >
               <p class="text-body-sm font-medium text-n-amber-11">
@@ -349,7 +378,7 @@ onMounted(async () => {
               v-if="!isAvancando"
               :label="'Avançar para próxima fase'"
               icon="i-lucide-arrow-right"
-              :disabled="!podeAvancar"
+              :disabled="!podeAvancar || blocoRiscoBloqueado"
               @click="onAvancarFase"
             />
           </div>
